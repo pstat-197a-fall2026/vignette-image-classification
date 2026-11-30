@@ -1,6 +1,5 @@
-# vignette-image-classification
 
-Image classification using pre-trained neural networks with application to chest X-ray images. This vignette shows how to use a pre-trained ResNet-18 as a frozen feature extractor for multilabel chest X-ray classification, using a 5,606-image sample of the NIH Chest X-ray dataset.
+# Vignette on multilabel chest X-ray classification using a pre-trained ResNet-18 as a frozen feature extractor; created as a class project for PSTAT197A in Fall 2026.
 
 ## Contributors
 
@@ -14,15 +13,22 @@ Pre-trained neural networks let us reuse what a model learned on a large dataset
 
 ## Repository Contents
 
--   `data/` -
-    -   `sample_labels.csv` -
--   `notebooks/` -
-    -   `report.ipynb` -
-    -   `scratchwork.ipynb` -
--   `outputs/` -
-    -   `mlflow_artifacts` -
-        -   `resnet18_imagenet1k_v1.npz` -
-        -   `tracking.db` - 
+-   `data/` - Sample data for the vignette.
+    -   `sample_labels.csv` -Metadata for the 5,606 sampled X-rays: image filename, finding labels (multiple findings separated by `|`), patient ID, age, sex, view position, and original image size.
+-   `notebooks/` - Jupyter notebooks.
+    -   `report.ipynb` - The primary vignette. Walks step by step through matching images to labels, splitting by patient, extracting ResNet-18 features, tuning the logistic regression, and evaluating on test patients.
+    -   `scratchwork.ipynb` - Exploratory draft notebook used while building the vignette; kept for reference and not needed to reproduce the results.
+-   `outputs/` - Saved results so the expensive steps do not need to be rerun.
+    -   `mlflow_artifacts/` - Files logged by MLflow for each run: per-finding metrics tables, the train/validation/test split manifest, the label order, and the saved scikit-learn pipeline (scaler + 14 logistic regressions).
+    -   `resnet18_imagenet1k_v1.npz` - Cached 512-dimensional ResNet-18 features for all 5,606 images, with their image IDs. The notebook loads this instead of re-extracting features.
+    -   `tracking.db` - SQLite database where MLflow records each run's parameters (such as `C`) and metrics (such as validation and test macro AP).
+
+## Instructions for Use
+
+1. Install the Python dependencies: `python -m pip install ipykernel numpy pandas matplotlib pillow scikit-learn "mlflow>=3,<4"`
+2. Install `torch` and `torchvision` using the [PyTorch installer](https://pytorch.org/get-started/locally/) (choose a CUDA build to use a GPU).
+3. Download the [NIH Chest X-ray sample](https://www.kaggle.com/datasets/nih-chest-xrays/sample) from Kaggle and place the `images/` folder (all 5,606 PNGs) directly inside `data/`, so the path is `data/sample_labels.csv`.
+4. Open `notebooks/report.ipynb` and run the cells in order from the repo root or from `notebooks/`. If `outputs/resnet18_imagenet1k_v1.npz` is present, feature extraction is skipped and the cached features are loaded.
 
 ## Reference List For Further Learning
 
