@@ -15,6 +15,8 @@ Pre-trained neural networks let us reuse what a model learned on a large dataset
 
 -   `data/` - Sample data for the vignette.
     -   `sample_labels.csv` -Metadata for the 5,606 sampled X-rays: image filename, finding labels (multiple findings separated by `|`), patient ID, age, sex, view position, and original image size.
+-   `img/` - Figures saved by the script.
+    -   `fig-test-ap.png` - Test AP for each finding compared with its prevalence (random-ranking) baseline.
 -   `notebooks/` - Jupyter notebooks.
     -   `report.ipynb` - The primary vignette. Walks step by step through matching images to labels, splitting by patient, extracting ResNet-18 features, tuning the logistic regression, and evaluating on test patients.
     -   `scratchwork.ipynb` - Exploratory draft notebook used while building the vignette; kept for reference and not needed to reproduce the results.
@@ -22,13 +24,16 @@ Pre-trained neural networks let us reuse what a model learned on a large dataset
     -   `mlflow_artifacts/` - Files logged by MLflow for each run: per-finding metrics tables, the train/validation/test split manifest, the label order, and the saved scikit-learn pipeline (scaler + 14 logistic regressions).
     -   `resnet18_imagenet1k_v1.npz` - Cached 512-dimensional ResNet-18 features for all 5,606 images, with their image IDs. The notebook loads this instead of re-extracting features.
     -   `tracking.db` - SQLite database where MLflow records each run's parameters (such as `C`) and metrics (such as validation and test macro AP).
+-   `scripts/` - Standalone code.
+    -   `vignette-script.py` - Annotated script that reproduces every result in `report.ipynb` end to end and saves the figures to `img/`.
 
 ## Instructions for Use
 
 1. Install the Python dependencies: `python -m pip install ipykernel numpy pandas matplotlib pillow scikit-learn "mlflow>=3,<4"`
 2. Install `torch` and `torchvision` using the [PyTorch installer](https://pytorch.org/get-started/locally/) (choose a CUDA build to use a GPU).
-3. Download the [NIH Chest X-ray sample](https://www.kaggle.com/datasets/nih-chest-xrays/sample) from Kaggle and place the `images/` folder (all 5,606 PNGs) directly inside `data/`, so the path is `data/sample_labels.csv`.
+3. Download the [NIH Chest X-ray sample](https://www.kaggle.com/datasets/nih-chest-xrays/sample) from Kaggle and place the `images/` folder (all 5,606 PNGs) directly inside `data/`, so the images are in `data/images/`. (Optional if you only want to rerun the model: the cached features in `outputs/` are used instead.)
 4. Open `notebooks/report.ipynb` and run the cells in order from the repo root or from `notebooks/`. If `outputs/resnet18_imagenet1k_v1.npz` is present, feature extraction is skipped and the cached features are loaded.
+5. Or run the annotated script from the repo root: `python scripts/vignette-script.py`. Add `--no-mlflow` to reproduce the results without adding new runs to `outputs/tracking.db`.
 
 ## Reference List For Further Learning
 
